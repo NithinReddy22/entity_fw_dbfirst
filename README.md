@@ -1,342 +1,153 @@
-Here's the complete README file content. Copy this once and paste into `README.md`:
+# 🎓 School Management System — Entity Framework Core (Database First)
 
+[![.NET Core](https://img.shields.io/badge/.NET_Core-10.0-512BD4.svg?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Entity Framework Core](https://img.shields.io/badge/EF_Core-Database_First-512BD4.svg)](https://learn.microsoft.com/en-us/ef/core/)
+[![SQL Server](https://img.shields.io/badge/SQL_Server-2019%2B-CC292B.svg?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
+[![React](https://img.shields.io/badge/React-18-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
+[![xUnit](https://img.shields.io/badge/Tests-14_xUnit_Passed-brightgreen.svg)](https://xunit.net/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+A full-stack enterprise web application for managing student academic records with role-based access control (RBAC), built using ASP.NET Core Web API, Entity Framework Core Database-First architecture, SQL Server, and a reactive React single-page frontend.
 
-```markdown
+---
 
-\# school management system
+## 📌 Architecture & Design
 
+In this **Database-First** approach, the SQL Server database schema acts as the single source of truth. EF Core reverse-engineers the database tables (`Users`, `Students`) into C# entity models and a strongly-typed `SchoolDbContext`.
 
+```mermaid
+flowchart LR
+    subgraph Client ["Frontend (React 18)"]
+        UI[User / Teacher / Student View]
+        Axios[Axios HTTP Client + JWT Interceptor]
+    end
 
-a full-stack web application for managing students with role-based access control (teacher and student).
+    subgraph API ["ASP.NET Core Web API (.NET 10)"]
+        AuthCtrl[AuthController (JWT + SHA256)]
+        StudentCtrl[StudentsController (RBAC)]
+        Context[SchoolDbContext]
+    end
 
+    subgraph Database ["SQL Server Database"]
+        DB[(SchoolDB)]
+        TUsers[Users Table]
+        TStudents[Students Table]
+    end
 
+    UI --> Axios
+    Axios --> AuthCtrl
+    Axios --> StudentCtrl
+    AuthCtrl --> Context
+    StudentCtrl --> Context
+    Context --> DB
+    DB --- TUsers
+    DB --- TStudents
+```
 
-\## project overview
+---
 
+## ✨ Key Features
 
+- **Role-Based Access Control (RBAC)**:
+  - 👨‍🏫 **Teachers**: Full CRUD capabilities (create, view, update, delete student records).
+  - 🎓 **Students**: Secure read-only access to view directory listings.
+- **JWT Stateless Authentication**: Secure token-based session handling with cryptographic hashing.
+- **Automated Test Coverage**:
+  - **14 xUnit Backend Unit Tests** validating service layer logic, authorization gates, and data access.
+  - **16 Jest Unit Tests** validating React component state and form interactions.
+- **Strict Data Validation**: Server-side and client-side validation for dates, designations, and required attributes.
 
-this application allows teachers to perform crud operations (create, read, update, delete) on student records, while students can only view the data. the backend uses asp.net core web api with entity framework core (database first approach), and the frontend is built with react.
+---
 
+## 🛠️ Tech Stack
 
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API** | ASP.NET Core Web API (.NET 10.0 / .NET 8.0) |
+| **ORM / Data Access** | Entity Framework Core (Database-First Scaffold) |
+| **Database** | Microsoft SQL Server |
+| **Authentication** | JWT (JSON Web Tokens), SHA-256 password hashing |
+| **Frontend** | React 18, Axios, CSS3 Flex/Grid |
+| **Testing** | xUnit (14 tests), Jest & React Testing Library (16 tests) |
 
-\## technology stack
+---
 
+## 🚀 Quickstart & Setup Guide
 
+### Prerequisites
+- [.NET 8.0 or 10.0 SDK](https://dotnet.microsoft.com/download)
+- [Node.js (v18+)](https://nodejs.org/)
+- Microsoft SQL Server (Developer or Express edition) + SSMS
 
-\### backend
-
-\- asp.net core web api (.net 10.0)
-
-\- entity framework core (database first)
-
-\- sql server database
-
-\- jwt authentication
-
-\- xunit for unit testing (14 tests)
-
-
-
-\### frontend
-
-\- react 18
-
-\- axios for api calls
-
-\- jest for unit testing (16 tests)
-
-
-
-\### database
-
-\- sql server with tables: users, students
-
-
-
-\## prerequisites
-
-
-
-\- .net 10.0 sdk or later
-
-\- node.js (v16 or later)
-
-\- sql server (express or developer edition)
-
-\- sql server management studio (ssms)
-
-
-
-\## complete setup guide
-
-
-
-\### step 1: create database
-
-
-
-open ssms, connect to your local server, run this query:
-
-
+### 1. Database Initialization
+Connect to your local SQL Server instance and execute the schema initialization script:
 
 ```sql
+CREATE DATABASE schooldb;
+GO
 
-create database schooldb;
+USE schooldb;
+GO
 
-go
-
-
-
-use schooldb;
-
-go
-
-
-
-create table users (
-
-&#x20;   id int identity(1,1) primary key,
-
-&#x20;   name nvarchar(100) not null,
-
-&#x20;   dob date not null,
-
-&#x20;   designation nvarchar(50) not null,
-
-&#x20;   email nvarchar(100) unique not null,
-
-&#x20;   passwordhash nvarchar(256) not null
-
+CREATE TABLE users (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL,
+    dob DATE NOT NULL,
+    designation NVARCHAR(50) NOT NULL,
+    email NVARCHAR(100) UNIQUE NOT NULL,
+    passwordhash NVARCHAR(256) NOT NULL
 );
 
-
-
-create table students (
-
-&#x20;   id int identity(1,1) primary key,
-
-&#x20;   name nvarchar(100) not null,
-
-&#x20;   age int not null,
-
-&#x20;   course nvarchar(100) not null
-
+CREATE TABLE students (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL,
+    email NVARCHAR(100) UNIQUE NOT NULL,
+    grade NVARCHAR(10) NOT NULL,
+    enrolleddate DATE NOT NULL
 );
-
-
-
-insert into users (name, dob, designation, email, passwordhash) values 
-
-('nithin teacher', '1985-05-15', 'teacher', 'teacher@school.com', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'),
-
-('jane student', '2005-08-20', 'student', 'student@school.com', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f');
-
-
-
-insert into students (name, age, course) values 
-
-('jane student', 20, 'btech computer science');
-
+GO
 ```
 
-
-
-\### step 2: run backend
-
-
-
-open terminal 1:
-
-
-
+### 2. Backend API Setup
 ```bash
-
-cd schoolapi
-
+cd SchoolAPI
 dotnet restore
-
 dotnet run
-
 ```
+The API starts on `http://localhost:5091` (Swagger UI available at `http://localhost:5091/swagger`).
 
-
-
-backend runs at: `http://localhost:5091`
-
-
-
-\### step 3: run frontend
-
-
-
-open terminal 2:
-
-
-
+### 3. Frontend Setup
 ```bash
-
 cd school-ui
-
 npm install
-
 npm start
-
 ```
+The client will launch at `http://localhost:3000`.
 
-
-
-frontend runs at: `http://localhost:3000`
-
-
-
-\## login credentials
-
-
-
-\*\*teacher account:\*\*
-
-\- email: teacher@school.com
-
-\- password: password123
-
-
-
-\*\*student account:\*\*
-
-\- email: student@school.com
-
-\- password: password123
-
-
-
-\## features by role
-
-
-
-| role | can do |
-
-|------|--------|
-
-| teacher | view, add, delete, update students |
-
-| student | view students only (read-only) |
-
-
-
-\## api endpoints
-
-
-
-| method | endpoint | access |
-
-|--------|----------|--------|
-
-| post | /api/auth/login | public |
-
-| post | /api/auth/register | public |
-
-| get | /api/student | authenticated |
-
-| post | /api/student | teacher only |
-
-| delete | /api/student/{id} | teacher only |
-
-| put | /api/student/{id} | teacher only |
-
-
-
-\## run unit tests
-
-
-
-\*\*backend tests:\*\*
-
+### 4. Running Tests
 ```bash
+# Run backend test suite
+dotnet test SchoolAPI.Tests
 
-cd schoolapi.tests
-
-dotnet test
-
+# Run frontend tests
+cd school-ui && npm test
 ```
 
-expected: 14 tests passing
+---
 
-
-
-\*\*frontend tests:\*\*
-
-```bash
-
-cd school-ui
-
-npm test
+## 📂 Repository Layout
 
 ```
-
-press 'a' to run all, expected: 16 tests passing
-
-
-
-\## project structure
-
-
-
+entity_fw_dbfirst/
+├── SchoolAPI/               # ASP.NET Core Web API project
+│   ├── Controllers/         # Auth & Students endpoints
+│   ├── Models/              # Scaffolded EF Core entity models
+│   ├── appsettings.json     # Connection string & JWT configuration
+│   └── Program.cs           # Dependency injection & middleware pipeline
+├── SchoolAPI.Tests/         # 14 xUnit backend unit test specifications
+├── school-ui/               # React 18 Single Page Application
+│   ├── src/                 # Components, authentication contexts, and Axios clients
+│   └── package.json
+├── SQLQuery1.sql            # SQL schema definition script
+└── README.md
 ```
-
-q3\_phase06/
-
-├── schoolapi/              # backend
-
-│   ├── controllers/       # api endpoints
-
-│   ├── models/           # database models
-
-│   └── program.cs
-
-├── schoolapi.tests/       # backend unit tests
-
-└── school-ui/            # react frontend
-
-&#x20;   ├── src/
-
-&#x20;   │   ├── api/          # axios config
-
-&#x20;   │   ├── app.js        # main component
-
-&#x20;   │   └── app.test.js   # frontend tests
-
-&#x20;   └── package.json
-
-```
-
-
-
-\## troubleshooting
-
-
-
-| issue | solution |
-
-|-------|----------|
-
-| database connection error | check sql server is running and connection string in appsettings.json |
-
-| port already in use | stop other processes or change port in appsettings.json |
-
-| cors error | ensure backend is running on port 5091 |
-
-| build fails | run `dotnet restore` or `npm install` |
-
-
-
-\## github repository
-
-
-
-https://github.com/nithinreddy22/entity\_fw\_dbfirst
-
-
-
-
-
